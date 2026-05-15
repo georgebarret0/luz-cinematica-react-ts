@@ -31,7 +31,7 @@ const sortOptions: Array<{ value: SortOrder; label: string }> = [
   { value: 'rating', label: 'Nota TMDb' },
   { value: 'year-asc', label: 'Ano crescente' },
   { value: 'year-desc', label: 'Ano recente' },
-  { value: 'title', label: 'Titulo A-Z' },
+  { value: 'title', label: 'Título A-Z' },
 ]
 
 const currency = new Intl.NumberFormat('pt-BR', {
@@ -489,7 +489,7 @@ function App() {
 
       <section id="curadoria" className="mx-auto grid max-w-7xl gap-5 px-5 pb-16 lg:grid-cols-3 lg:px-8 lg:pb-24">
         {[
-          ['Curadoria propria', 'Movimentos e diretores são definidos localmente, sem depender da classificação da API.'],
+          ['Curadoria própria', 'Movimentos e diretores são definidos localmente, sem depender da classificação da API.'],
           ['API real', 'A TMDb entra para pôster, sinopse, elenco, duração e ficha técnica quando o token está configurado.'],
           ['E-commerce fake', 'Carrinho, cupom, tamanhos e molduras simulam um fluxo de compra sem transação real.'],
         ].map(([title, text]) => (

@@ -4,8 +4,9 @@ import type { CatalogFilm, CuratedFilm, DirectorCollection, Movement } from '../
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p'
 
-const token = import.meta.env.VITE_TMDB_TOKEN as string | undefined
-const apiKey = import.meta.env.VITE_TMDB_API_KEY as string | undefined
+const proxyUrl = (import.meta.env.VITE_TMDB_PROXY_URL as string | undefined) || (import.meta.env.PROD ? '/.netlify/functions/tmdb' : undefined)
+const token = import.meta.env.PROD ? undefined : (import.meta.env.VITE_TMDB_TOKEN as string | undefined)
+const apiKey = import.meta.env.PROD ? undefined : (import.meta.env.VITE_TMDB_API_KEY as string | undefined)
 
 type TmdbSearchResult = {
   id: number
@@ -51,23 +52,23 @@ type TmdbDetails = TmdbSearchResult & {
   }
 }
 
-const hasCredentials = Boolean(token || apiKey)
+const hasCredentials = Boolean(proxyUrl || token || apiKey)
 
 const genreMap: Record<number, string> = {
   12: 'Aventura',
   14: 'Fantasia',
-  16: 'Animacao',
+  16: 'Animação',
   18: 'Drama',
   27: 'Terror',
-  28: 'Acao',
-  35: 'Comedia',
-  36: 'Historia',
+  28: 'Ação',
+  35: 'Comédia',
+  36: 'História',
   37: 'Faroeste',
   53: 'Suspense',
   80: 'Crime',
-  878: 'Ficcao cientifica',
-  9648: 'Misterio',
-  10402: 'Musica',
+  878: 'Ficção científica',
+  9648: 'Mistério',
+  10402: 'Música',
   10749: 'Romance',
   10752: 'Guerra',
 }
@@ -91,9 +92,22 @@ function buildUrl(path: string, params: Record<string, string | number | undefin
   return `${TMDB_BASE_URL}${path}?${searchParams.toString()}`
 }
 
+function buildProxyUrl(path: string, params: Record<string, string | number | undefined> = {}) {
+  const url = new URL(proxyUrl ?? '', window.location.origin)
+  url.searchParams.set('path', path)
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      url.searchParams.set(key, String(value))
+    }
+  })
+
+  return url.toString()
+}
+
 async function tmdbFetch<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
-  const response = await fetch(buildUrl(path, params), {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  const response = await fetch(proxyUrl ? buildProxyUrl(path, params) : buildUrl(path, params), {
+    headers: !proxyUrl && token ? { Authorization: `Bearer ${token}` } : undefined,
   })
 
   if (!response.ok) {
@@ -135,11 +149,11 @@ function dynamicPrice(movieId: number) {
 function creditGenres(genreIds?: number[], fallback?: Movement) {
   const genres = genreIds?.map((genreId) => genreMap[genreId]).filter((item): item is string => Boolean(item)) ?? []
 
-  return genres.length ? genres : fallback ? [fallback] : ['Cinema classico']
+  return genres.length ? genres : fallback ? [fallback] : ['Cinema clássico']
 }
 
 function fallbackOverview(film: CuratedFilm) {
-  return `${film.note} Esta peca faz parte da curadoria ${film.movement}, com foco em cinema classico, autoral e colecionismo visual.`
+  return `${film.note} Esta peça faz parte da curadoria ${film.movement}, com foco em cinema clássico, autoral e colecionismo visual.`
 }
 
 function toFallbackFilm(film: CuratedFilm): CatalogFilm {
@@ -234,7 +248,7 @@ function toDynamicFilm(
     note: `Filme carregado dinamicamente da filmografia de ${directorApiNames[director]}.`,
     posterUrl: imageUrl(credit.poster_path),
     backdropUrl: imageUrl(credit.backdrop_path, 'w1280'),
-    overview: credit.overview || `Titulo encontrado dinamicamente na TMDb para a colecao ${director}.`,
+    overview: credit.overview || `Título encontrado dinamicamente na TMDb para a coleção ${director}.`,
     genres: creditGenres(credit.genre_ids, movement),
     voteAverage: credit.vote_average,
     voteCount: credit.vote_count,

@@ -9,7 +9,7 @@ O projeto mistura curadoria editorial própria com consumo da TMDb API. A curado
 - Vitrine editorial de pôsteres.
 - Busca por filme, diretor, país e coleção.
 - Filtros por movimento, diretor e década.
-- Detalhe do filme/poster com ficha técnica.
+- Detalhe do filme/pôster com ficha técnica.
 - Seleção de tamanho e moldura.
 - Favoritos/watchlist com localStorage.
 - Carrinho com quantidade, cupom fake e checkout simulado.
@@ -27,7 +27,7 @@ O projeto mistura curadoria editorial própria com consumo da TMDb API. A curado
 
 ## Curadoria
 
-Movimentos e colecoes usados na demo:
+Movimentos e coleções usados na demo:
 
 - Expressionismo Alemão
 - Nouvelle Vague
@@ -58,6 +58,8 @@ VITE_TMDB_API_KEY=sua_api_key_v3_opcional
 ```
 
 O arquivo `.env.local` não deve ser versionado. O repositório inclui apenas o `.env.example` como modelo de configuração.
+
+Em deploy na Netlify, use as variáveis `TMDB_TOKEN` e `TMDB_API_KEY` no ambiente do site. A aplicação chama uma função serverless em `/.netlify/functions/tmdb`, evitando colocar a credencial diretamente no repositório.
 
 ## Build
 
